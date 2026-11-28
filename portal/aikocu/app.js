@@ -243,7 +243,7 @@ function paceScreen(){
  root.innerHTML=`<section class="flow"><span class="eyebrow">Tempon</span><h1>Günde kaç ders?</h1><div class="option-list"><button class="option-card main" data-action="pace-free"><b>Hafif mod</b><small>Günde 1 ders · Ücretsiz</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><button class="option-card" data-action="pace-premium"><b>Hızlı mod</b><small>Sınırsız ders · Premium</small><span class="pill">Yakında</span></button></div></section>`;
 }
 const lessonOf=id=>LESSONS.find(l=>l.id===id)||{};
-const testBtn=id=>state?.access?.bypass?`<button class="secondary" data-lesson="${id}" data-mode="testout">Testle geç</button>`:'';
+const testBtn=id=>state?.access?.bypass&&!row(id)?.testout_used&&!row(id)?.completed?`<button class="secondary" data-lesson="${id}" data-mode="testout">Testle geç</button>`:'';
 const gainPills=id=>(row(id)?.gives||[]).map(g=>`<span class="pill skill">${skillName(g.skill)} <b>- ${esc(g.level)}</b></span>`).join('');
 function inviteScreen(){
  const n=nextLesson();

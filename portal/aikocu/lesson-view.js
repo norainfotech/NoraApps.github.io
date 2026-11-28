@@ -145,16 +145,18 @@ window.createAIKocuLessonView=function(opts){
      const finish=async()=>{try{await opts.gate?.('after-test');}catch{return;}opts.onCompleted?.(l.id,{points,via:testout?'test':'lesson'});};
      if(opts.skipResult?.())finish();else modal('Dersi tamamladın',`<p class="lesson-reward">+${points} puan</p>`+rows,'Devam et',finish,{tone:'success'});
     }else if(testout&&!locked()){
+     d.feedback=null;
      modal('Birkaç nokta eksik kaldı.',`<p>Hızlıca üzerinden geçelim, 4 dakika sürer.</p>`+rows,'Dersi aç',()=>{mode='lesson';stage=0;testPage=0;d.answers=[];d.numeric='';d.retry=null;renderLesson();window.scrollTo({top:0,left:0,behavior:'instant'});},{tone:'error'});
     }else if(locked()){
      modal('Testi geçemedin',rows+(timerMarkup()||'<p>Bu ders 24 saat sonra yeniden açılır.</p>'),'Tamam',showHome,{tone:'error'});
     }else{
+     d.feedback=null;
      modal('Testi geçemedin',rows,'Dersi tekrar oku',()=>{const q=data.answers.map((ok,i)=>ok?-1:i).filter(i=>i>=0),num=!!l.numericExercise&&!data.numeric_passed;d.retry={q,num};q.forEach(i=>{d.answers[i]=undefined;});if(num)d.numeric='';testPage=0;stage=0;renderLesson();window.scrollTo({top:0,left:0,behavior:'instant'});},{tone:'error'});
     }
    }else if(data.status==='cooldown'){modal('Henüz olmadı',(timerMarkup()||'<p>Tekrar denemek için biraz beklemen gerekiyor.</p>'),'Tamam',showHome);}
    else if(data.status==='already_completed')showHome();
    else if(limitMessage(data.status)){/* gösterildi */}
-   else notice(({practice_required:'Önce uygulama görevini tamamla.',incomplete:'Tüm soruları yanıtla.'})[data.status]||'Test tamamlanamadı. Tekrar dene.');
+   else notice(({practice_required:'Önce uygulama görevini tamamla.',testout_used:'Bu ders için Testle geç hakkını kullandın.',incomplete:'Tüm soruları yanıtla.'})[data.status]||'Test tamamlanamadı. Tekrar dene.');
   }catch{if(opts.getUser()?.id===owner)notice('Sonuç alınamadı. Aynı yanıtlarla tekrar dene; kaydedilmiş bir sonuç ikinci hak tüketmez.');}
   finally{setBusy(false);if(opts.getUser()?.id===owner&&$('#lesson')&&!$('#result-dialog')?.open)renderLesson();}
  }
