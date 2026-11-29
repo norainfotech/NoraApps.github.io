@@ -40,7 +40,7 @@ window.createAIKocuLessonView=function(opts){
  function testPages(l,d){const idx=d.retry?d.retry.q:l.questions.map((_,i)=>i);const p=idx.map(q=>({q}));if(l.numericExercise&&(!d.retry||d.retry.num))p.push({num:true});return p;}
  function pageAnswered(l,d,pg){return pg.num?d.numeric!==undefined&&d.numeric!==''&&Number.isFinite(Number(d.numeric)):d.answers?.[pg.q]!==undefined;}
  function lockModal(title,body,o={}){
-  modal(title,body,'Tamam',showHome,{tone:'error',...o,secondary:access.bypass?undefined:'Şimdi dene · 2 kredi',onSecondary:()=>retryNow(o.onRetried)});
+  modal(title,body,'Tamam',showHome,{tone:'error',...o,secondary:access.bypass?undefined:'Şimdi dene · 1 kredi',onSecondary:()=>retryNow(o.onRetried)});
  }
  async function retryNow(after){
   if(busy)return;busy=true;let ok=false;
