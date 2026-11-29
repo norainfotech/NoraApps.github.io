@@ -243,10 +243,12 @@ body:has(.bottom-nav) main>*{flex:none}
 .feedback.error strong{color:var(--bad)}
 .lesson-bar .actions:has(.mentor-access){display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mentor-access{display:flex}
-.mentor-open{width:100%;gap:8px;background:linear-gradient(125deg,#2B2118,#5F4B33);color:#fff}
+.mentor-open{width:100%;gap:9px;background:var(--ink);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,200,61,.35)}
 .mentor-open>span:last-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.mentor-open small{font-size:9px;letter-spacing:1.2px;color:#E7C990;margin-top:3px}
-.mentor-spark{color:#E7C990;font-size:18px}
+.mentor-open small{font:700 9.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:1px;color:#E7C990;margin-top:3px}
+.mentor-spark{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#FFF8DC 0,#FFC83D 42%,#E8890C 100%);box-shadow:0 0 16px 2px rgba(255,190,50,.6);animation:orb-breathe 2.6s ease-in-out infinite}
+@keyframes orb-breathe{50%{transform:scale(.88)}}
+@media (prefers-reduced-motion:reduce){.mentor-spark{animation:none}}
 .test-progress{margin:0 0 18px}
 .test-progress span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
 .test-progress .bar{height:6px;border-radius:99px;background:#F1E6CF;overflow:hidden}
