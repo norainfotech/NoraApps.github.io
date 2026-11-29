@@ -47,7 +47,7 @@ window.createAIKocuLessonView=function(opts){
   drafts[l.id]=d;
  }
  function goStage(n){if(busy)return;keepDraft();notice('');stage=n;testPage=0;renderLesson();window.scrollTo({top:0,left:0,behavior:'instant'});}
- function feedbackMarkup(f){return `<div class="feedback ${f.passed?'':'error'}"><strong>${f.passed?'Yeterli':'Henüz olmadı'}</strong><p>${esc(f.feedback)}</p></div>`;}
+ function feedbackMarkup(f){if(f.passed)return '<div class="feedback"><strong>Uygulama görevini tamamladın.</strong></div>';return `<div class="feedback error"><strong>Henüz olmadı</strong><p>${esc(f.feedback)}</p></div>`;}
  function rowsMarkup(flags,numeric,l,notes){const why=q=>{const n=Array.isArray(notes)?notes.find(x=>Number(x.q)===q):null;return n&&n.why?`<p class="why">${esc(n.why)}</p>`:'';};return '<div class="result-rows">'+flags.map((ok,i)=>`<div class="result-row"><span>${i+1}. soru</span><strong class="${ok?'pass':'fail'}">${ok?'Doğru':'Yanlış'}</strong></div>${ok?'':why(i+1)}`).join('')+(l.numericExercise&&numeric!=null?`<div class="result-row"><span>Sayısal uygulama</span><strong class="${numeric?'pass':'fail'}">${numeric?'Doğru':'Yanlış'}</strong></div>`:'')+'</div>';}
 
  function renderLesson(){
@@ -112,7 +112,7 @@ window.createAIKocuLessonView=function(opts){
     else if(message)modal(/tamamlanamadı/.test(message)?'Kontrol tamamlanamadı':'Kontrol',`<p>${esc(message)}</p>`,'Tamam');
     else if(fresh){
      const fb=`<p>${esc(fresh.feedback)}</p>`;
-     if(fresh.passed)modal('Uygulama görevini tamamladın.',fb,'Teste geç',async()=>{try{await opts.gate?.('after-ai');}catch{return;}goStage(2);},{tone:'success'});
+     if(fresh.passed)modal('Uygulama görevini tamamladın.','','Teste geç',async()=>{try{await opts.gate?.('after-ai');}catch{return;}goStage(2);},{tone:'success'});
      else if(locked())modal('Henüz olmadı',fb+'<p>Kontrol hakkın bitti.</p>'+timerMarkup(),'Tamam',showHome,{tone:'error'});
      else modal('Henüz olmadı',fb,'Yanıtı düzenle',null,{tone:'error'});
     }else if(locked()){modal('Henüz olmadı',(timerMarkup()||'<p>Bu ders 24 saat sonra yeniden açılır.</p>'),'Tamam',showHome,{tone:'error'});}

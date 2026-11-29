@@ -367,3 +367,7 @@ body:has(.bottom-nav) main>*{flex:none}
 .mentor-cost{margin:0 0 8px;font-size:13px;color:var(--muted)}
 .mentor-cost:empty{display:none}
 #mentor-status a{color:var(--brand-ink);font-weight:700}
+.app-result-dialog[data-tone=success] h2::before{content:"";display:block;width:46px;height:46px;margin:0 0 12px;border-radius:50%;background:var(--ok-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6.5 12.5 3.8 3.8 7.2-8' fill='none' stroke='%23177a45' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat}
+#result-body:empty{display:none}
+.feedback:not(.error) strong{display:inline-flex;align-items:center;gap:8px}
+.feedback:not(.error) strong::before{content:"";width:20px;height:20px;flex:none;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6.5 12.5 3.8 3.8 7.2-8' fill='none' stroke='%23177a45' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
