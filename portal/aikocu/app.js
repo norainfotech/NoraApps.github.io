@@ -14,22 +14,41 @@ function showResultDialog(title,message,buttonLabel='Tamam',tone='info'){
  d.querySelector('button').addEventListener('click',close);
  d.addEventListener('cancel',e=>{e.preventDefault();close();});
 }
-function premiumInfo(){showResultDialog('Premium','Premium çok yakında. Açıldığında sınırsız ders yapabilir, beklemeden ilerleyebilir ve Koçuna sor\'u kullanabilirsin. Şimdilik her gün 1 ders ücretsiz.','Tamam');}
-function limitDialog(){
- const a=state?.access||{};const limit=a.daily_reached&&!a.premium&&!a.bypass;const nx=limit?null:nextLesson();
+function creditDialog(short=false){
+ const c=state?.credits??0;
+ document.querySelector('#app-dialog')?.remove();
+ const d=document.createElement('dialog');d.id='app-dialog';d.className='app-result-dialog';d.dataset.tone='info';d.autofocus=true;
+ d.innerHTML='<h2>'+(short?'Kredin yetersiz':'Kredi')+'</h2><p class="big-count">'+esc(c)+'</p><p>Koçuna sor 1 kredi. Günlük dersten sonra yeni ders 2 kredi. Krediler süresizdir.</p><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button><button class="primary" type="button" data-x="buy">Kredi al</button></div>';
+ document.body.append(d);d.showModal();
+ const close=()=>{d.close();d.remove();};
+ d.addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;const r=d.getBoundingClientRect();const outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(!x&&!outside)return;close();if(x==='buy')location.href='kredi-paketleri.html';});
+ d.addEventListener('cancel',e=>{e.preventDefault();close();});
+}
+async function unlockAndOpen(id,mode='lesson'){
+ try{
+  const r=await api('unlock',{lesson_id:id});
+  await loadState();
+  if(r.status==='insufficient_credits'){creditDialog(true);return;}
+  if(r.status==='unlocked'||r.status==='not_needed'){openLesson(id,mode);return;}
+  render();
+ }catch(e){failure(e);}
+}
+function limitDialog(lessonId,mode='lesson'){
+ const a=state?.access||{};const target=(lessonId&&row(lessonId))||nextLesson();
+ const limit=!!(a.daily_reached&&!a.bypass&&target&&target.open&&!target.unlocked&&!target.completed);const nx=limit?null:nextLesson();
  document.querySelector('#app-dialog')?.remove();
  const d=document.createElement('dialog');d.id='app-dialog';d.className='app-result-dialog';d.dataset.tone='info';
  d.autofocus=true;
- d.innerHTML=limit?'<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count" data-until="'+esc(a.daily_unlock_at||'')+'">--:--:--</p><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button><button class="primary" type="button" data-x="premium">Premium\'a geç</button></div>':'<h2>Önce sıradaki dersi tamamla</h2><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button>'+(nx?'<button class="primary" type="button" data-x="go">Derse git</button>':'')+'</div>';
+ d.innerHTML=limit?'<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count" data-until="'+esc(a.daily_unlock_at||'')+'">--:--:--</p><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button><button class="primary" type="button" data-x="unlock">Şimdi aç · 2 kredi</button></div>':'<h2>Önce sıradaki dersi tamamla</h2><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button>'+(nx?'<button class="primary" type="button" data-x="go">Derse git</button>':'')+'</div>';
  document.body.append(d);d.showModal();
  let timer=null;const close=()=>{clearInterval(timer);d.close();d.remove();};
  const cd=d.querySelector('.big-count');
  if(cd){const tick=()=>{if(!cd.dataset.until){cd.textContent='24:00:00';return;}const s=Math.max(0,Math.ceil((Date.parse(cd.dataset.until)-nowMs())/1000));cd.textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');if(s===0){close();loadState().then(()=>{if(['home','skills'].includes(page))render();}).catch(()=>{});}};tick();timer=setInterval(tick,1000);}
- d.addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;const r=d.getBoundingClientRect();const outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(!x&&!outside)return;close();if(x==='premium')premiumInfo();if(x==='go'&&nx)openLesson(nx.lesson_id,'lesson');});
+ d.addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;const r=d.getBoundingClientRect();const outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(!x&&!outside)return;close();if(x==='unlock'&&target)execute(()=>unlockAndOpen(target.lesson_id,mode));if(x==='go'&&nx)openLesson(nx.lesson_id,'lesson');});
  d.addEventListener('cancel',e=>{e.preventDefault();close();});
 }
-document.addEventListener('aikocu:limit',()=>{loadState().catch(()=>{}).finally(()=>limitDialog());});
-document.addEventListener('aikocu:premium',()=>premiumInfo());
+document.addEventListener('aikocu:limit',e=>{loadState().catch(()=>{}).finally(()=>limitDialog(e.detail?.lesson,e.detail?.mode));});
+document.addEventListener('aikocu:credits',()=>{loadState().catch(()=>{});});
 let wakeLock=null;
 async function wakeOn(){try{if(!('wakeLock' in navigator)||wakeLock)return;wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}catch{}}
 function wakeOff(){try{wakeLock?.release();}catch{}wakeLock=null;}
@@ -239,17 +258,20 @@ async function loginFlow(){
 
 /* ---------- Karşılama akışı ---------- */
 async function startJourney(){await api('start');await loadState();page='invite';render();window.scrollTo(0,0);}
+let paceStarting=false;
 function paceScreen(){
- root.innerHTML=`<section class="flow"><span class="eyebrow">Tempon</span><h1>Günde kaç ders?</h1><div class="option-list"><button class="option-card main" data-action="pace-free"><b>Hafif mod</b><small>Günde 1 ders · Ücretsiz</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><button class="option-card" data-action="pace-premium"><b>Hızlı mod</b><small>Sınırsız ders · Premium</small><span class="pill">Yakında</span></button></div></section>`;
+ root.innerHTML='<p class="loading">Yükleniyor…</p>';
+ if(paceStarting)return;paceStarting=true;
+ startJourney().catch(e=>{failure(e);root.innerHTML='<section class="flow"><h1>Bağlanamadı.</h1><button class="primary wide" data-action="pace-free">Tekrar dene</button></section>';}).finally(()=>{paceStarting=false;});
 }
 const lessonOf=id=>LESSONS.find(l=>l.id===id)||{};
-const testBtn=id=>state?.access?.bypass&&!row(id)?.testout_used&&!row(id)?.completed?`<button class="secondary" data-lesson="${id}" data-mode="testout">Testle geç</button>`:'';
+const testBtn=id=>!row(id)?.testout_used&&!row(id)?.completed?`<button class="secondary" data-lesson="${id}" data-mode="testout">Testle geç</button>`:'';
 const gainPills=id=>(row(id)?.gives||[]).map(g=>`<span class="pill skill">${skillName(g.skill)} <b>- ${esc(g.level)}</b></span>`).join('');
 function inviteScreen(){
  const n=nextLesson();
  if(!n){root.innerHTML=`<section class="flow"><h1>Dersler hazırlanıyor.</h1><button class="primary wide" data-action="to-home">Devam et</button></section>`;return;}
  const g=gainPills(n.lesson_id);
- root.innerHTML=`<section class="flow"><h1>İlk dersin hazır</h1><p class="lead">Kısa bir ders, küçük bir uygulama ve 3 soru.</p><div class="card lesson-card"><h2>${esc(titleOf(n.lesson_id))}</h2><p>${esc(lessonOf(n.lesson_id).objective||'')}</p>${g?`<div class="gain">${g}</div>`:''}</div><div class="btn-row">${testBtn(n.lesson_id)}<button class="primary" data-lesson="${n.lesson_id}" data-mode="lesson">Başla</button></div>${state?.access?.bypass?'<p class="hint-line">Konuyu biliyorsan Testle geç’i seç.</p>':''}</section>`;
+ root.innerHTML=`<section class="flow"><h1>İlk dersin hazır</h1><p class="lead">Kısa bir ders, küçük bir uygulama ve 3 soru.</p><div class="card lesson-card"><h2>${esc(titleOf(n.lesson_id))}</h2><p>${esc(lessonOf(n.lesson_id).objective||'')}</p>${g?`<div class="gain">${g}</div>`:''}</div><div class="btn-row">${testBtn(n.lesson_id)}<button class="primary" data-lesson="${n.lesson_id}" data-mode="lesson">Başla</button></div><p class="hint-line">Konuyu biliyorsan Testle geç’i seç.</p></section>`;
 }
 
 /* ---------- Kutlama ve program ---------- */
@@ -268,11 +290,11 @@ function programScreen(){
 }
 /* ---------- Bugün ---------- */
 function homeView(){
- const u=state.profile,a=state.access,n=nextLesson(),lk=n&&isLocked(n)?n:null,limited=a.daily_reached&&!a.premium&&!a.bypass;
+ const u=state.profile,a=state.access,n=nextLesson(),lk=n&&isLocked(n)?n:null,limited=a.daily_reached&&!a.bypass&&!!n&&!n.unlocked;
  const remind=pushOn===false?`<button class="text" data-action="push-on">Açılınca haber ver</button>`:'';
  let card,cls='coach-card';
  if(lk){cls+=' center';card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(lk.lesson_id))}</h2><p class="count-label">Tekrar denemek için kalan süre</p><p class="big-count">${clock(lk.locked_until)}</p>${remind}`;}
- else if(limited&&n){cls+=' center';card=`<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count">${a.daily_unlock_at?clock(a.daily_unlock_at):'24:00:00'}</p><div class="btn-row"><button class="primary" data-action="premium-info">Premium'a geç</button></div>${remind}`;}
+ else if(limited&&n){cls+=' center';card=`<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count">${a.daily_unlock_at?clock(a.daily_unlock_at):'24:00:00'}</p><div class="btn-row"><button class="primary" data-action="unlock-next">Şimdi aç · 2 kredi</button></div>${remind}`;}
  else if(n)card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(n.lesson_id))}</h2><p class="sub">${esc(lessonOf(n.lesson_id).objective||'')}</p><div class="btn-row">${testBtn(n.lesson_id)}<button class="primary" data-lesson="${n.lesson_id}" data-mode="lesson">Başla</button></div>`;
  else{cls+=' center';card=`<h2>Yeni dersler yolda.</h2><div class="btn-row">${pushOn===true?'<button class="secondary" data-action="go-skills">İlerlemene bak</button>':'<button class="primary" data-action="push-on">Gelince haber ver</button>'}</div>`;}
  return `<section class="today-head"><span class="mini-avatar" aria-hidden="true">${mascot(avatarId())}</span><h1><small>Merhaba,</small>${esc(u.username)}</h1>${leagueChip()}<span class="pill">${esc(state.points)} puan</span></section>
@@ -292,7 +314,7 @@ function profileView(){
  return `<h1>Profilim</h1><section class="profile-head"><button type="button" class="avatar" data-action="choose-mascot" aria-label="Maskot seç" aria-expanded="false" aria-controls="mascot-options">${mascot(avatarId())}</button><div class="profile-identity"><button class="editable-name" data-action="edit-name" aria-label="Kullanıcı adını düzenle" aria-expanded="false" aria-controls="name-editor">${esc(u.username)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15v5Z"/></svg></button><div class="identity-meta"><span class="pill">${esc(state.points)} puan</span></div></div></section>
  <form id="profile-form" class="inline-editor" hidden><label>Kullanıcı adı<input id="name-editor" name="username" value="${esc(u.username)}" required minlength="2" maxlength="40" autocomplete="nickname"></label><div class="btn-row"><button type="button" class="secondary" data-action="cancel-name">Vazgeç</button><button class="primary">Kaydet</button></div></form>
  <div class="mascot-options" id="mascot-options" hidden>${Object.entries(mascots).map(([id,m])=>`<button type="button" data-mascot="${id}" aria-label="${m.name}" aria-pressed="${avatarId()===id}">${mascot(id)}<small>${m.name}</small></button>`).join('')}</div>
- <div class="center-block"><section class="settings">${anon?saveRow('save-email'):''}${installRow()}${pushRow()}${anon?'':'<button class="setting-row" data-action="logout">Çıkış yap</button>'}</section>
+ <div class="center-block"><section class="settings"><div class="setting-row"><span>Kredi · ${esc(state.credits??0)}</span><button class="primary small" data-action="credits">Kredi al</button></div>${anon?saveRow('save-email'):''}${installRow()}${pushRow()}${anon?'':'<button class="setting-row" data-action="logout">Çıkış yap</button>'}</section>
  <nav class="legal-links" aria-label="Yasal ve iletişim"><a href="kredi-paketleri.html">Kredi paketleri</a><a href="iptal-iade.html">İptal ve iade</a><a href="gizlilik-politikasi.html">Gizlilik</a><a href="kullanim-kosullari.html">Koşullar</a><a href="mailto:apps@norainfotech.com">Yardım</a></nav></div>`;
 }
 
@@ -312,7 +334,7 @@ function render(){
 }
 
 /* ---------- Ders ekranı ---------- */
-const lessonView=window.createAIKocuLessonView({client,root,getUser:()=>session?.user,getState:()=>state,refresh:loadState,notify,
+const lessonView=window.createAIKocuLessonView({client,root,getUser:()=>session?.user,getState:()=>state,refresh:loadState,notify,getCredits:()=>state?.access?.bypass?null:(state?.credits??0),onCredits:()=>loadState(),
  onExit:()=>{if(history.state?.aikocu&&history.state.page==='lesson')history.back();else go('home');},
  skipResult:()=>true,
  onCompleted:async(task,info)=>{
@@ -324,8 +346,8 @@ const lessonView=window.createAIKocuLessonView({client,root,getUser:()=>session?
 function openLesson(id,mode){
  const lr=row(id);
  if(!lr?.published){notify('Bu ders yakında.');return;}
- const limited=state?.access?.daily_reached&&!state.access.premium&&!state.access.bypass;
- if(!lr.completed&&(!lr.open||(limited&&mode!=='testout'))){limitDialog();return;}
+ const limited=state?.access?.daily_reached&&!state.access.bypass&&!lr.unlocked;
+ if(!lr.completed&&(!lr.open||limited)){limitDialog(id,mode);return;}
  page='lesson';wakeOn();history.pushState({aikocu:true,page:'lesson'},'',location.pathname);
  if(!lessonView.open(id,{mode})){page='home';render();}
  window.scrollTo(0,0);
@@ -345,7 +367,8 @@ root.addEventListener('click',event=>{
   if(a==='start'){await startAnonymous();return;}
   if(a==='login'){await loginFlow();return;}
   if(a==='pace-free'){await startJourney();return;}
-  if(a==='pace-premium'||a==='premium-info'){premiumInfo();return;}
+  if(a==='credits'){creditDialog();return;}
+  if(a==='unlock-next'){const n=nextLesson();if(n)await unlockAndOpen(n.lesson_id);return;}
   if(a==='share'){
    let shared=false;try{await navigator.share({title:'AI Koçu',text:'AI Koçu ile yapay zekayı öğrenmeye başladım. Ben de dene.',url:location.origin+location.pathname});shared=true;}catch{}
    if(shared&&shareClaimed!==true){

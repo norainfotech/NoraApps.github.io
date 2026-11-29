@@ -2,7 +2,7 @@
 // Kontrol hakkı ve kilit ders başınadır; tüm doğrulama sunucuda yapılır.
 window.createAIKocuLessonView=function(opts){
  const $=s=>document.querySelector(s),client=opts.client;
- const mentor=window.createAIKocuMentor({client,getUser:opts.getUser});
+ const mentor=window.createAIKocuMentor({client,getUser:opts.getUser,getCredits:opts.getCredits,onSpent:opts.onCredits});
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let user=null,lessonId=null,mode='lesson',access={},info={},drafts={},stage=0,busy=false,serverOffset=0,expiryRefreshing=false;
  const lessonOf=()=>LESSONS.find(l=>l.id===lessonId);
@@ -58,7 +58,7 @@ window.createAIKocuLessonView=function(opts){
    bar=done?'':`<div class="actions"><button id="learned" class="primary" ${locked()?'disabled':''}>Devam et</button></div>`;
   }else if(stage===1){
    content=`<h2>Uygula</h2><p>${esc(l.task)}</p><p class="hint">${esc(l.practiceGuidance)}</p>${(done||aiOk)&&!d.answer?'':`<textarea id="response" aria-label="Yanıtın" placeholder="Yanıtın" minlength="40" maxlength="1600" ${done||aiOk?'readonly':''}>${esc(d.answer||'')}</textarea><div class="field-row"><span class="char-count" id="char-count" aria-live="off"></span></div>`}<div id="ai-feedback" aria-live="polite">${d.feedback?feedbackMarkup(d.feedback):aiOk?'<div class="feedback"><strong>Uygulama görevini tamamladın.</strong></div>':''}</div>`;
-   bar=`<div class="actions">${aiOk?`<button id="to-test" class="primary" ${done||locked()?'disabled':''}>Teste geç</button>`:`<button id="ai-check" class="primary" ${locked()||(d.answer||'').trim().length<40?'disabled':''}>Kontrol et${!access.bypass&&access.attempts_remaining!=null?` (${access.attempts_remaining})`:''}</button>`}<aside class="mentor-access"><button id="mentor-open" class="mentor-open" type="button"><span class="mentor-spark" aria-hidden="true">✦</span><span>Koçuna sor<small>PREMIUM</small></span></button></aside></div>`;
+   bar=`<div class="actions">${aiOk?`<button id="to-test" class="primary" ${done||locked()?'disabled':''}>Teste geç</button>`:`<button id="ai-check" class="primary" ${locked()||(d.answer||'').trim().length<40?'disabled':''}>Kontrol et${!access.bypass&&access.attempts_remaining!=null?` (${access.attempts_remaining})`:''}</button>`}<aside class="mentor-access"><button id="mentor-open" class="mentor-open" type="button"><span class="mentor-spark" aria-hidden="true">✦</span><span>Koçuna sor<small>1 KREDİ</small></span></button></aside></div>`;
   }else{
    const pages=testPages(l,d),n=pages.length,p=Math.min(testPage,n-1),pg=pages[p],last=p===n-1,ok=pageAnswered(l,d,pg);
    const body=pg.num?`<div class="numeric"><label for="numeric">${esc(l.numericExercise.prompt)}</label><input id="numeric" type="number" step="any" inputmode="decimal" value="${esc(d.numeric||'')}" ${done?'disabled':''}></div>`:`<fieldset class="question" data-q="${pg.q}"><legend>${esc(l.questions[pg.q].prompt)}</legend>${l.questions[pg.q].options.map((o,j)=>`<label class="choice"><input type="radio" name="q${pg.q}" value="${j}" ${String(d.answers?.[pg.q])===String(j)?'checked':''} ${done?'disabled':''}><span>${esc(o)}</span></label>`).join('')}</fieldset>`;
@@ -82,12 +82,12 @@ window.createAIKocuLessonView=function(opts){
    if($('#test-prev'))$('#test-prev').onclick=()=>go(-1);
    if($('#test-next'))$('#test-next').onclick=()=>go(1);
   }
-  if($('#mentor-open'))$('#mentor-open').onclick=()=>{keepDraft();if(!(access.bypass||access.premium)){modal('Koçuna sor','<p>Takıldığın noktayı koçuna sor, yanıtındaki eksiği sana özel açıklasın. Bu özellik premium üyelikte.</p><p class="field-info">Premium üyelik satışı henüz açılmadı.</p>','Tamam');return;}mentor.open({lesson_id:l.id,answer:drafts[l.id]?.answer||''});};
+  if($('#mentor-open'))$('#mentor-open').onclick=()=>{keepDraft();mentor.open({lesson_id:l.id,answer:drafts[l.id]?.answer||''});};
   tick();
  }
 
  function limitMessage(status){
-  if(status==='daily_limit'){showHome();document.dispatchEvent(new CustomEvent('aikocu:limit'));return true;}
+  if(status==='daily_limit'){showHome();document.dispatchEvent(new CustomEvent('aikocu:limit',{detail:{lesson:lessonId,mode}}));return true;}
   return false;
  }
 
@@ -170,7 +170,7 @@ window.createAIKocuLessonView=function(opts){
    const meta=LESSONS.find(l=>l.id===id);if(!meta)return false;
    lessonId=id;mode=o.mode||'lesson';testPage=0;sync();
    const s=opts.getState();
-   if(!info.completed&&mode!=='testout'&&s?.access?.daily_reached&&!s.access.premium&&!s.access.bypass){opts.root.innerHTML='<section data-lesson-view><div id="lesson-notice"></div><div id="lesson"></div></section>';limitMessage('daily_limit');return true;}
+   if(!info.completed&&info.open&&s?.access?.daily_reached&&!s.access.bypass&&!info.unlocked){opts.root.innerHTML='<section data-lesson-view><div id="lesson-notice"></div><div id="lesson"></div></section>';limitMessage('daily_limit');return true;}
    if(locked()&&!info.completed){opts.root.innerHTML='<section data-lesson-view><div id="lesson-notice"></div><div id="lesson"></div></section>';modal('Henüz olmadı',(timerMarkup()||'<p>Tekrar denemek için biraz beklemen gerekiyor.</p>'),'Tamam',showHome);return true;}
    stage=mode==='testout'&&!info.completed?2:(info.practice_passed&&!info.completed?2:0);
    opts.root.innerHTML='<section data-lesson-view><button type="button" class="back-btn" id="lesson-back" aria-label="Geri"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="lesson-notice" role="status"></div><div id="lesson"></div></section>';$('#lesson-back').onclick=showHome;renderLesson();return true;

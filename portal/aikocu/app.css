@@ -364,3 +364,6 @@ body:has(.bottom-nav) main>*{flex:none}
 .order-check a{font-weight:400}
 .order-sum td:first-child{white-space:nowrap;padding-right:12px}
 .order-pay+.muted{margin-top:12px;font-size:13px}
+.mentor-cost{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.mentor-cost:empty{display:none}
+#mentor-status a{color:var(--brand-ink);font-weight:700}
