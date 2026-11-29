@@ -272,7 +272,8 @@ body:has(.bottom-nav) main>*{flex:none}
 #mentor-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;margin-top:8px}
 #mentor-form label{grid-column:1/-1;margin:0}
 #mentor-question{grid-column:1/-1;min-height:96px;margin:0;resize:vertical}
-.mentor-counter{font-size:12px;color:var(--muted);margin-top:-2px}
+.mentor-counter{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:-4px}
+#mentor-form .mentor-open{grid-column:1/-1;width:100%}
 #mentor-form button{min-height:44px}
 #mentor-status{font-size:13px;color:var(--muted);margin:10px 0 0}
 #mentor-status:empty{display:none}

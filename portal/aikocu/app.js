@@ -385,7 +385,7 @@ root.addEventListener('click',event=>{
   if(a==='retry-next'){const n=nextLesson();if(n&&await retryLesson(n.lesson_id))openLesson(n.lesson_id,'lesson');return;}
   if(a==='unlock-next'){const n=nextLesson();if(n)await unlockAndOpen(n.lesson_id);return;}
   if(a==='share'){
-   let shared=false;try{await navigator.share({title:'AI Koçu',text:'AI Koçu ile yapay zekayı öğrenmeye başladım. Ben de dene.',url:location.origin+location.pathname});shared=true;}catch{}
+   let shared=false;try{await navigator.share({title:'AI Koçu',text:'AI Koçu ile yapay zekayı öğrenmeye başladım. Sen de dene.',url:location.origin+location.pathname});shared=true;}catch{}
    if(shared&&shareClaimed!==true){
     const {data}=await client.rpc('aikocu_share_claim');
     if(data?.status==='ok'||data?.status==='already')shareClaimed=true;
