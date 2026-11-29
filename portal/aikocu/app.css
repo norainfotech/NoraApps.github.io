@@ -376,3 +376,5 @@ body:has(.bottom-nav) main>*{flex:none}
 .more-rows .list-rows{margin-top:12px}
 .more-rows .list-row:first-child{border-top:1px solid var(--line);padding-top:12px}
 .more-rows[open] summary{display:none}
+.credit-chip{margin-left:auto;text-decoration:none}
+.credit-chip[hidden]{display:none}

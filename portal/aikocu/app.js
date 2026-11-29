@@ -14,21 +14,34 @@ function showResultDialog(title,message,buttonLabel='Tamam',tone='info'){
  d.querySelector('button').addEventListener('click',close);
  d.addEventListener('cancel',e=>{e.preventDefault();close();});
 }
-function creditDialog(short=false){
- const c=state?.credits??0;
+function openCredits(){window.open('kredi-paketleri.html','_blank','noopener');}
+function creditShort(){
  document.querySelector('#app-dialog')?.remove();
  const d=document.createElement('dialog');d.id='app-dialog';d.className='app-result-dialog';d.dataset.tone='info';d.autofocus=true;
- d.innerHTML='<h2>'+(short?'Kredin yetersiz':'Kredi')+'</h2><p class="big-count">'+esc(c)+'</p><p>Koçuna sor 1 kredi. Günlük dersten sonra yeni ders 2 kredi. Krediler süresizdir.</p><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button><button class="primary" type="button" data-x="buy">Kredi al</button></div>';
+ d.innerHTML='<h2>Kredin yetersiz</h2><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button><button class="primary" type="button" data-x="buy">Kredi al</button></div>';
  document.body.append(d);d.showModal();
  const close=()=>{d.close();d.remove();};
- d.addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;const r=d.getBoundingClientRect();const outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(!x&&!outside)return;close();if(x==='buy')location.href='kredi-paketleri.html';});
+ d.addEventListener('click',e=>{const x=e.target.closest('button')?.dataset.x;const r=d.getBoundingClientRect();const outside=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;if(!x&&!outside)return;close();if(x==='buy')openCredits();});
  d.addEventListener('cancel',e=>{e.preventDefault();close();});
+}
+async function retryLesson(id){
+ try{
+  const r=await api('retry',{lesson_id:id});
+  await loadState();
+  if(r.status==='insufficient_credits'){creditShort();return false;}
+  return r.status==='retried'||r.status==='not_needed';
+ }catch(e){failure(e);return false;}
+}
+function updateCreditChip(){
+ const el=document.querySelector('#credit-chip');if(!el)return;
+ const show=!!(session&&state?.profile)&&!['pace','invite','program'].includes(page);
+ el.hidden=!show;if(show)el.textContent=(state.credits??0)+' kredi';
 }
 async function unlockAndOpen(id,mode='lesson'){
  try{
   const r=await api('unlock',{lesson_id:id});
   await loadState();
-  if(r.status==='insufficient_credits'){creditDialog(true);return;}
+  if(r.status==='insufficient_credits'){creditShort();return;}
   if(r.status==='unlocked'||r.status==='not_needed'){openLesson(id,mode);return;}
   render();
  }catch(e){failure(e);}
@@ -56,7 +69,7 @@ function failure(e){if(e?.cancelled)return;let message=e?.message||'Olmadı. Tek
 async function detachPush(){try{if(!('serviceWorker' in navigator))return;const r=await navigator.serviceWorker.getRegistration();const s=await r?.pushManager.getSubscription();if(s){await client.rpc('nora_push',{p_action:'remove_device',p_data:{endpoint:s.endpoint}});await s.unsubscribe();}}catch{}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(action,data={}){const {data:r,error}=await client.rpc('aikocu_api',{p_action:action,p_data:data});if(error)throw error;return r;}
-async function loadState(){state=await api('state');serverOffset=Date.parse(state.server_now)-Date.now();return state;}
+async function loadState(){state=await api('state');serverOffset=Date.parse(state.server_now)-Date.now();updateCreditChip();return state;}
 /* ---------- Haftalık lig ve paylaşım bonusu ---------- */
 let league=null,leagueAt=0,leagueBusy=false,shareClaimed=null,leagueShown='';
 async function loadLeague(){
@@ -293,7 +306,7 @@ function homeView(){
  const u=state.profile,a=state.access,n=nextLesson(),lk=n&&isLocked(n)?n:null,limited=a.daily_reached&&!a.bypass&&!!n&&!n.unlocked;
  const remind=pushOn===false?`<button class="text" data-action="push-on">Açılınca haber ver</button>`:'';
  let card,cls='coach-card';
- if(lk){cls+=' center';card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(lk.lesson_id))}</h2><p class="count-label">Tekrar denemek için kalan süre</p><p class="big-count">${clock(lk.locked_until)}</p>${remind}`;}
+ if(lk){cls+=' center';card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(lk.lesson_id))}</h2><p class="count-label">Tekrar denemek için kalan süre</p><p class="big-count">${clock(lk.locked_until)}</p><div class="btn-row"><button class="primary" data-action="retry-next">Şimdi dene · 2 kredi</button></div>${remind}`;}
  else if(limited&&n){cls+=' center';card=`<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count">${a.daily_unlock_at?clock(a.daily_unlock_at):'24:00:00'}</p><div class="btn-row"><button class="primary" data-action="unlock-next">Şimdi aç · 2 kredi</button></div>${remind}`;}
  else if(n)card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(n.lesson_id))}</h2><p class="sub">${esc(lessonOf(n.lesson_id).objective||'')}</p><div class="btn-row">${testBtn(n.lesson_id)}<button class="primary" data-lesson="${n.lesson_id}" data-mode="lesson">Başla</button></div>`;
  else{cls+=' center';card=`<h2>Yeni dersler yolda.</h2><div class="btn-row">${pushOn===true?'<button class="secondary" data-action="go-skills">İlerlemene bak</button>':'<button class="primary" data-action="push-on">Gelince haber ver</button>'}</div>`;}
@@ -321,7 +334,7 @@ function profileView(){
 
 /* ---------- Çizim ---------- */
 function render(){
- clearInterval(countdownTimer);document.body.dataset.page=page;page==='lesson'?wakeOn():wakeOff();pushStep();
+ clearInterval(countdownTimer);document.body.dataset.page=page;page==='lesson'?wakeOn():wakeOff();pushStep();updateCreditChip();
  if(!session||!state){welcome();return;}
  if(!state.profile&&!['pace','invite'].includes(page))page='pace';
  const tunnel={pace:paceScreen,invite:inviteScreen,program:programScreen};
@@ -335,7 +348,7 @@ function render(){
 }
 
 /* ---------- Ders ekranı ---------- */
-const lessonView=window.createAIKocuLessonView({client,root,getUser:()=>session?.user,getState:()=>state,refresh:loadState,notify,getCredits:()=>state?.access?.bypass?null:(state?.credits??0),onCredits:()=>loadState(),
+const lessonView=window.createAIKocuLessonView({client,root,getUser:()=>session?.user,getState:()=>state,refresh:loadState,notify,getCredits:()=>state?.access?.bypass?null:(state?.credits??0),onCredits:()=>loadState(),retry:retryLesson,
  onExit:()=>{if(history.state?.aikocu&&history.state.page==='lesson')history.back();else go('home');},
  skipResult:()=>true,
  onCompleted:async(task,info)=>{
@@ -368,7 +381,8 @@ root.addEventListener('click',event=>{
   if(a==='start'){await startAnonymous();return;}
   if(a==='login'){await loginFlow();return;}
   if(a==='pace-free'){await startJourney();return;}
-  if(a==='credits'){creditDialog();return;}
+  if(a==='credits'){openCredits();return;}
+  if(a==='retry-next'){const n=nextLesson();if(n&&await retryLesson(n.lesson_id))openLesson(n.lesson_id,'lesson');return;}
   if(a==='unlock-next'){const n=nextLesson();if(n)await unlockAndOpen(n.lesson_id);return;}
   if(a==='share'){
    let shared=false;try{await navigator.share({title:'AI Koçu',text:'AI Koçu ile yapay zekayı öğrenmeye başladım. Ben de dene.',url:location.origin+location.pathname});shared=true;}catch{}
