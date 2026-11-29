@@ -226,13 +226,13 @@ function codeDialog({title,intro,send,verify,done,dismissible=false}){
   const msg=t=>{const m=d.querySelector('.gate-msg');if(m)m.textContent=t||'';};
   const busy=v=>d.querySelectorAll('button,input').forEach(x=>x.disabled=v);
   const stepEmail=()=>{
-   d.innerHTML=`<h2>${esc(title)}</h2>${intro?`<p>${esc(intro)}</p>`:''}<form><input name="email" type="email" required autocomplete="email" inputmode="email" placeholder="E-posta" value="${esc(email)}"><p class="gate-msg" role="alert"></p><button class="primary wide">Kod gönder</button></form>${dismissible?'<div class="gate-links"><button type="button" class="text" data-g="quit">Vazgeç</button></div>':''}`;
+   d.innerHTML=`<h2>${esc(title)}</h2>${intro?`<p>${esc(intro)}</p>`:''}<form><input name="email" type="email" required autocomplete="email" inputmode="email" placeholder="E-posta" value="${esc(email)}"><p class="gate-msg" role="alert"></p><div class="dialog-actions">${dismissible?'<button type="button" class="secondary" data-g="quit">Vazgeç</button>':''}<button class="primary">Kod gönder</button></div></form>`;
    d.querySelector('form').onsubmit=async e=>{e.preventDefault();email=new FormData(e.target).get('email').trim().toLowerCase();busy(true);try{await send(email);stepCode();}catch(err){busy(false);msg(gateError(err));}};
    d.querySelector('[data-g="quit"]')?.addEventListener('click',quit);
    d.querySelector('input').focus();
   };
   const stepCode=()=>{
-   d.innerHTML=`<h2>Kodu yaz</h2><p>${esc(email)} adresine 6 haneli bir kod gönderdik.</p><form><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required placeholder="Kod" class="code-input"><p class="gate-msg" role="alert"></p><button class="primary wide">Onayla</button></form><div class="gate-links"><button type="button" class="text" data-g="resend">Kodu tekrar gönder</button><button type="button" class="text" data-g="change">E-postayı değiştir</button></div>`;
+   d.innerHTML=`<h2>Kodu yaz</h2><p>${esc(email)} adresine 6 haneli bir kod gönderdik.</p><form><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required placeholder="Kod" class="code-input"><p class="gate-msg" role="alert"></p><div class="gate-links"><button type="button" class="text" data-g="resend">Kodu tekrar gönder</button></div><div class="dialog-actions"><button type="button" class="secondary" data-g="change">E-postayı değiştir</button><button class="primary">Onayla</button></div></form>`;
    d.querySelector('form').onsubmit=async e=>{e.preventDefault();const code=String(new FormData(e.target).get('code')||'').trim();busy(true);try{await verify(email,code);await done();d.close();d.remove();resolve();}catch(err){busy(false);msg(/expired|invalid|token/i.test(err?.message||'')?'Kod hatalı ya da süresi dolmuş.':gateError(err));}};
    d.querySelector('[data-g="resend"]').onclick=async()=>{busy(true);try{await send(email);msg('Yeni kod gönderildi.');}catch(err){msg(gateError(err));}busy(false);};
    d.querySelector('[data-g="change"]').onclick=stepEmail;
@@ -304,22 +304,24 @@ function programScreen(){
 /* ---------- Bugün ---------- */
 function homeView(){
  const u=state.profile,a=state.access,n=nextLesson(),lk=n&&isLocked(n)?n:null,limited=a.daily_reached&&!a.bypass&&!!n&&!n.unlocked;
- const remind=pushOn===false?`<button class="text" data-action="push-on">Açılınca haber ver</button>`:'';
+ const remind=pushOn===false?`<button class="secondary" data-action="push-on">Açılınca haber ver</button>`:'';
  let card,cls='coach-card';
- if(lk){cls+=' center';card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(lk.lesson_id))}</h2><p class="count-label">Tekrar denemek için kalan süre</p><p class="big-count">${clock(lk.locked_until)}</p><div class="btn-row"><button class="primary" data-action="retry-next">Şimdi dene · 1 kredi</button></div>${remind}`;}
- else if(limited&&n){cls+=' center';card=`<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count">${a.daily_unlock_at?clock(a.daily_unlock_at):'24:00:00'}</p><div class="btn-row"><button class="primary" data-action="unlock-next">Şimdi aç · 2 kredi</button></div>${remind}`;}
+ if(lk){cls+=' center';card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(lk.lesson_id))}</h2><p class="count-label">Tekrar denemek için kalan süre</p><p class="big-count">${clock(lk.locked_until)}</p><div class="btn-row">${remind}<button class="primary" data-action="retry-next">Şimdi dene · 1 kredi</button></div>`;}
+ else if(limited&&n){cls+=' center';card=`<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count">${a.daily_unlock_at?clock(a.daily_unlock_at):'24:00:00'}</p><div class="btn-row">${remind}<button class="primary" data-action="unlock-next">Şimdi aç · 2 kredi</button></div>`;}
  else if(n)card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(n.lesson_id))}</h2><p class="sub">${esc(lessonOf(n.lesson_id).objective||'')}</p><div class="btn-row">${testBtn(n.lesson_id)}<button class="primary" data-lesson="${n.lesson_id}" data-mode="lesson">Başla</button></div>`;
  else{cls+=' center';card=`<h2>Yeni dersler yolda.</h2><div class="btn-row">${pushOn===true?'<button class="secondary" data-action="go-skills">İlerlemene bak</button>':'<button class="primary" data-action="push-on">Gelince haber ver</button>'}</div>`;}
  return `<section class="today-head"><span class="mini-avatar" aria-hidden="true">${mascot(avatarId())}</span><h1><small>Merhaba,</small>${esc(u.username)}</h1>${leagueChip()}<span class="pill">${esc(state.points)} puan</span></section>
  <section class="card ${cls}">${card}</section>`;
 }
 const RI={done:'<svg class="row-ic ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>'};
+const lessonRow=r=>`<div class="list-row">${RI.done}<span class="row-t">${esc(titleOf(r.lesson_id))}</span></div>`;
+function allLessonsDialog(){const done=rows().filter(r=>r.completed).reverse();openPlainDialog('lessons-dialog',`<div class="section-head"><h2>Tamamladığım dersler</h2><span>${done.length} / ${rows().length}</span></div><div class="list-rows scroll-rows">${done.map(lessonRow).join('')}</div><button class="primary wide" type="button">Kapat</button>`);}
 function skillsView(){
- const sk=state.skills||[],done=rows().filter(r=>r.completed).reverse(),item=r=>`<div class="list-row">${RI.done}<span class="row-t">${esc(titleOf(r.lesson_id))}</span></div>`;
+ const sk=state.skills||[],done=rows().filter(r=>r.completed).reverse(),item=lessonRow;
  const head=done.slice(0,3),rest=done.slice(3);
  return `<h1>İlerleme</h1>
  <div class="center-block"><div class="section-head"><h2>Tamamladığım dersler</h2><span>${done.length} / ${rows().length}</span></div>
- <section class="card">${done.length?`<div class="list-rows">${head.map(item).join('')}</div>${rest.length?`<details class="more-rows"><summary>Tümünü göster</summary><div class="list-rows">${rest.map(item).join('')}</div></details>`:''}`:'<p class="empty">Henüz tamamlanan ders yok.</p>'}</section>
+ <section class="card">${done.length?`<div class="list-rows">${head.map(item).join('')}</div>${rest.length?`<button type="button" class="text more-link" data-action="all-lessons">Tümünü göster (${done.length})</button>`:''}`:'<p class="empty">Henüz tamamlanan ders yok.</p>'}</section>
  <div class="section-head"><h2>Becerilerim</h2><span>${sk.length} beceri</span></div>
  <section class="card skills-card">${sk.length?`<div class="skill-list">${sk.map(x=>`<span class="pill skill">${skillName(x.skill)} <b>- ${esc(x.level)}</b></span>`).join('')}</div>`:'<p class="empty">İlk dersini tamamlayınca becerilerin burada görünür.</p>'}</section></div>`;
 }
@@ -397,6 +399,7 @@ root.addEventListener('click',event=>{
   if(a==='celebrate-next'){if(celebrateFirst)programScreen();else go('home');window.scrollTo(0,0);return;}
   if(a==='to-home'){go('home');return;}
   if(a==='go-skills'){go('skills');return;}
+  if(a==='all-lessons'){allLessonsDialog();return;}
   if(a==='save-email'){await emailGate(true);render();paintBadge();return;}
   if(a==='save-email-program'){await emailGate(true);programScreen();return;}
   if(a==='edit-name'||a==='cancel-name'){const f=document.querySelector('#profile-form');f.hidden=a==='cancel-name'||!f.hidden;document.querySelector('[data-action="edit-name"]').setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden){document.querySelector('#mascot-options').hidden=true;const i=document.querySelector('#name-editor');i.focus();i.select();}return;}

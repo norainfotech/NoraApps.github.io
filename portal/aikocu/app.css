@@ -186,7 +186,11 @@ body:has(.bottom-nav) main>*{flex:none}
 .code-input{font-size:24px;letter-spacing:6px;text-align:center;font-variant-numeric:tabular-nums}
 .gate-msg{font-size:14px;color:var(--bad);min-height:0;margin:0}
 .gate-msg:empty{display:none}
-.gate-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:10px}
+.gate-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-top:2px}
+.gate form .dialog-actions{margin-top:18px}
+.more-link{width:100%;justify-content:flex-start;padding:12px 0 0;min-height:0;font-size:14px}
+.lessons-dialog .section-head{margin:0 0 8px}
+.scroll-rows{max-height:50dvh;overflow-y:auto;margin-bottom:18px}
 .gate-links .text{font-size:15px}
 #result-dialog .btn-row{margin-top:28px}
 .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}

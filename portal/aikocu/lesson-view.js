@@ -57,7 +57,7 @@ window.createAIKocuLessonView=function(opts){
   drafts[l.id]=d;
  }
  function goStage(n){if(busy)return;keepDraft();notice('');stage=n;testPage=0;renderLesson();window.scrollTo({top:0,left:0,behavior:'instant'});}
- function feedbackMarkup(f){if(f.passed)return '<div class="feedback"><strong>Uygulama görevini tamamladın.</strong></div>';return `<div class="feedback error"><strong>Henüz olmadı</strong><p>${esc(f.feedback)}</p></div>`;}
+ function feedbackMarkup(f){if(f.passed)return '<div class="feedback"><strong>Uygulama görevini tamamladın.</strong></div>';return `<div class="feedback error"><strong>Tekrar dene</strong><p>${esc(f.feedback)}</p></div>`;}
  function rowsMarkup(flags,numeric,l,notes){const why=q=>{const n=Array.isArray(notes)?notes.find(x=>Number(x.q)===q):null;return n&&n.why?`<p class="why">${esc(n.why)}</p>`:'';};return '<div class="result-rows">'+flags.map((ok,i)=>`<div class="result-row"><span>${i+1}. soru</span><strong class="${ok?'pass':'fail'}">${ok?'Doğru':'Yanlış'}</strong></div>${ok?'':why(i+1)}`).join('')+(l.numericExercise&&numeric!=null?`<div class="result-row"><span>Sayısal uygulama</span><strong class="${numeric?'pass':'fail'}">${numeric?'Doğru':'Yanlış'}</strong></div>`:'')+'</div>';}
 
  function renderLesson(){
@@ -68,7 +68,7 @@ window.createAIKocuLessonView=function(opts){
    bar=done?'':`<div class="actions"><button id="learned" class="primary" ${locked()?'disabled':''}>Devam et</button></div>`;
   }else if(stage===1){
    content=`<h2>Uygula</h2><p>${esc(l.task)}</p><p class="hint">${esc(l.practiceGuidance)}</p>${(done||aiOk)&&!d.answer?'':`<textarea id="response" aria-label="Yanıtın" placeholder="Yanıtın" minlength="40" maxlength="1600" ${done||aiOk?'readonly':''}>${esc(d.answer||'')}</textarea><div class="field-row"><span class="char-count" id="char-count" aria-live="off"></span></div>`}<div id="ai-feedback" aria-live="polite">${d.feedback?feedbackMarkup(d.feedback):aiOk?'<div class="feedback"><strong>Uygulama görevini tamamladın.</strong></div>':''}</div>`;
-   bar=`<div class="actions">${aiOk?`<button id="to-test" class="primary" ${done||locked()?'disabled':''}>Teste geç</button>`:`<button id="ai-check" class="primary" ${locked()||(d.answer||'').trim().length<40?'disabled':''}>Kontrol et${!access.bypass&&access.attempts_remaining!=null?` (${access.attempts_remaining})`:''}</button>`}<aside class="mentor-access"><button id="mentor-open" class="mentor-open" type="button"><span class="mentor-spark" aria-hidden="true"></span><span>Koçuna sor<small>1 KREDİ</small></span></button></aside></div>`;
+   bar=`<div class="actions"><aside class="mentor-access"><button id="mentor-open" class="mentor-open" type="button"><span class="mentor-spark" aria-hidden="true"></span><span>Koçuna sor<small>1 KREDİ</small></span></button></aside>${aiOk?`<button id="to-test" class="primary" ${done||locked()?'disabled':''}>Teste geç</button>`:`<button id="ai-check" class="primary" ${locked()||(d.answer||'').trim().length<40?'disabled':''}>Kontrol et${!access.bypass&&access.attempts_remaining!=null?` (${access.attempts_remaining})`:''}</button>`}</div>`;
   }else{
    const pages=testPages(l,d),n=pages.length,p=Math.min(testPage,n-1),pg=pages[p],last=p===n-1,ok=pageAnswered(l,d,pg);
    const body=pg.num?`<div class="numeric"><label for="numeric">${esc(l.numericExercise.prompt)}</label><input id="numeric" type="number" step="any" inputmode="decimal" value="${esc(d.numeric||'')}" ${done?'disabled':''}></div>`:`<fieldset class="question" data-q="${pg.q}"><legend>${esc(l.questions[pg.q].prompt)}</legend>${l.questions[pg.q].options.map((o,j)=>`<label class="choice"><input type="radio" name="q${pg.q}" value="${j}" ${String(d.answers?.[pg.q])===String(j)?'checked':''} ${done?'disabled':''}><span>${esc(o)}</span></label>`).join('')}</fieldset>`;
@@ -123,9 +123,9 @@ window.createAIKocuLessonView=function(opts){
     else if(fresh){
      const fb=`<p>${esc(fresh.feedback)}</p>`;
      if(fresh.passed)modal('Uygulama görevini tamamladın.','','Teste geç',async()=>{try{await opts.gate?.('after-ai');}catch{return;}goStage(2);},{tone:'success'});
-     else if(locked())lockModal('Henüz olmadı',fb+'<p>Kontrol hakkın bitti.</p>'+timerMarkup());
-     else modal('Henüz olmadı',fb,'Yanıtı düzenle',null,{tone:'error'});
-    }else if(locked()){lockModal('Henüz olmadı',(timerMarkup()||'<p>Bu ders 24 saat sonra yeniden açılır.</p>'));}
+     else if(locked())lockModal('Tekrar dene',fb+'<p>Kontrol hakkın bitti.</p>'+timerMarkup());
+     else modal('Tekrar dene',fb,'Yanıtı düzenle',null,{tone:'error'});
+    }else if(locked()){lockModal('Tekrar dene',(timerMarkup()||'<p>Bu ders 24 saat sonra yeniden açılır.</p>'));}
    }
   }
  }
@@ -161,7 +161,7 @@ window.createAIKocuLessonView=function(opts){
     }else{
      modal('Testi geçemedin',rows,'Dersi tekrar oku',()=>{const q=data.answers.map((ok,i)=>ok?-1:i).filter(i=>i>=0),num=!!l.numericExercise&&!data.numeric_passed;d.retry={q,num};q.forEach(i=>{d.answers[i]=undefined;});if(num)d.numeric='';testPage=0;stage=0;renderLesson();window.scrollTo({top:0,left:0,behavior:'instant'});},{tone:'error'});
     }
-   }else if(data.status==='cooldown'){lockModal('Henüz olmadı',(timerMarkup()||'<p>Tekrar denemek için biraz beklemen gerekiyor.</p>'),{tone:undefined});}
+   }else if(data.status==='cooldown'){lockModal('Tekrar dene',(timerMarkup()||'<p>Tekrar denemek için biraz beklemen gerekiyor.</p>'),{tone:undefined});}
    else if(data.status==='already_completed')showHome();
    else if(limitMessage(data.status)){/* gösterildi */}
    else notice(({practice_required:'Önce uygulama görevini tamamla.',testout_used:'Bu ders için Testle geç hakkını kullandın.',incomplete:'Tüm soruları yanıtla.'})[data.status]||'Test tamamlanamadı. Tekrar dene.');
@@ -181,7 +181,7 @@ window.createAIKocuLessonView=function(opts){
    lessonId=id;mode=o.mode||'lesson';testPage=0;sync();
    const s=opts.getState();
    if(!info.completed&&info.open&&s?.access?.daily_reached&&!s.access.bypass&&!info.unlocked){opts.root.innerHTML='<section data-lesson-view><div id="lesson-notice"></div><div id="lesson"></div></section>';limitMessage('daily_limit');return true;}
-   if(locked()&&!info.completed){opts.root.innerHTML='<section data-lesson-view><div id="lesson-notice"></div><div id="lesson"></div></section>';lockModal('Henüz olmadı',(timerMarkup()||'<p>Tekrar denemek için biraz beklemen gerekiyor.</p>'),{tone:undefined});return true;}
+   if(locked()&&!info.completed){opts.root.innerHTML='<section data-lesson-view><div id="lesson-notice"></div><div id="lesson"></div></section>';lockModal('Tekrar dene',(timerMarkup()||'<p>Tekrar denemek için biraz beklemen gerekiyor.</p>'),{tone:undefined});return true;}
    stage=mode==='testout'&&!info.completed?2:(info.practice_passed&&!info.completed?2:0);
    opts.root.innerHTML='<section data-lesson-view><button type="button" class="back-btn" id="lesson-back" aria-label="Geri"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="lesson-notice" role="status"></div><div id="lesson"></div></section>';$('#lesson-back').onclick=showHome;renderLesson();return true;
   }
