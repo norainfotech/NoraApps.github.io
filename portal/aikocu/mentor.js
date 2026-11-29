@@ -9,7 +9,7 @@ window.createAIKocuMentor=function({client,getUser,getCredits,onSpent}){
  function setBusy(value){busy=value;if(!dialog)return;dialog.querySelectorAll('button[data-request]').forEach(b=>b.disabled=value);element('mentor-question').disabled=value;}
  function current(version){return dialog?.open&&version===requestVersion&&getUser()?.id===owner;}
  async function explain(){
-  if(busy)return;if(!context.answer.trim()&&!element('mentor-question').value.trim()){element('mentor-status').textContent='Takıldığın noktayı yaz.';element('mentor-question').focus();return;}const version=++requestVersion;setBusy(true);stopAudio();result=null;element('mentor-listen').hidden=true;
+  if(busy)return;if(!context.answer.trim()&&!element('mentor-question').value.trim()){const st=element('mentor-status');st.classList.add('warn');st.innerHTML='Önce yanıtını <strong>Kontrol et</strong> düğmesiyle değerlendir.';return;}const version=++requestVersion;setBusy(true);stopAudio();result=null;element('mentor-listen').hidden=true;
   element('mentor-status').classList.remove('warn');element('mentor-status').textContent='İnceleniyor…';element('mentor-explanation').textContent='';
   try{
    const {data,error}=await client.functions.invoke('aikocu-mentor',{body:{action:'explain',...context,message:element('mentor-question').value.trim()}});
@@ -35,7 +35,7 @@ window.createAIKocuMentor=function({client,getUser,getCredits,onSpent}){
  return {close,open(data){
   close();owner=getUser()?.id;context=data;if(!owner)return;
   dialog=document.createElement('dialog');dialog.className='app-result-dialog mentor-dialog';dialog.setAttribute('aria-labelledby','mentor-title');
-  dialog.innerHTML='<div class="mentor-heading"><h2 id="mentor-title">Koçuna sor <small>SORU BAŞINA 1 KREDİ</small></h2><button type="button" id="mentor-close" aria-label="Kapat">×</button></div><p class="mentor-cost" id="mentor-cost"></p><p id="mentor-explanation" aria-live="polite"></p><button type="button" id="mentor-listen" data-request hidden>Dinle</button><audio id="mentor-audio" controls preload="none" hidden></audio><form id="mentor-form"><textarea id="mentor-question" maxlength="500" rows="3" placeholder="Neye takıldın? (boş bırakabilirsin)"></textarea><span class="mentor-counter" id="mentor-counter">0/500</span><button type="submit" data-request>Gönder</button></form><p id="mentor-status" role="status"></p>';
+  dialog.innerHTML='<div class="mentor-heading"><h2 id="mentor-title">Koçuna sor</h2><button type="button" id="mentor-close" aria-label="Kapat">×</button></div><p class="mentor-cost pill" id="mentor-cost"></p><p id="mentor-explanation" aria-live="polite"></p><button type="button" id="mentor-listen" data-request hidden>Dinle</button><audio id="mentor-audio" controls preload="none" hidden></audio><form id="mentor-form"><textarea id="mentor-question" maxlength="500" rows="3" placeholder="Neye takıldın? (boş bırakabilirsin)"></textarea><span class="mentor-counter" id="mentor-counter">0/500</span><button type="submit" data-request>Gönder</button></form><p id="mentor-status" role="status"></p>';
   document.body.append(dialog);element('mentor-close').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});element('mentor-form').onsubmit=e=>{e.preventDefault();explain();};element('mentor-listen').onclick=listen;element('mentor-question').oninput=()=>{element('mentor-counter').textContent=element('mentor-question').value.length+'/500';};dialog.showModal();
   costLine();element('mentor-question').focus();
  }};

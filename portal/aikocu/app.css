@@ -269,10 +269,10 @@ body:has(.bottom-nav) main>*{flex:none}
 #mentor-explanation:empty{display:none}
 #mentor-listen{min-height:40px;font-size:14px;margin-bottom:8px}
 #mentor-audio{width:100%;margin:8px 0}
-#mentor-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px}
+#mentor-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;margin-top:8px}
 #mentor-form label{grid-column:1/-1;margin:0}
 #mentor-question{grid-column:1/-1;min-height:96px;margin:0;resize:vertical}
-.mentor-counter{font-size:12px;color:var(--muted)}
+.mentor-counter{font-size:12px;color:var(--muted);margin-top:-2px}
 #mentor-form button{min-height:44px}
 #mentor-status{font-size:13px;color:var(--muted);margin:10px 0 0}
 #mentor-status:empty{display:none}
@@ -366,7 +366,7 @@ body:has(.bottom-nav) main>*{flex:none}
 .order-check a{font-weight:400}
 .order-sum td:first-child{white-space:nowrap;padding-right:12px}
 .order-pay+.muted{margin-top:12px;font-size:13px}
-.mentor-cost{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.mentor-cost{margin:0 0 4px}
 .mentor-cost:empty{display:none}
 #mentor-status a{color:var(--brand-ink);font-weight:700}
 .app-result-dialog[data-tone=success] h2::before{content:"";display:block;width:46px;height:46px;margin:0 0 12px;border-radius:50%;background:var(--ok-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6.5 12.5 3.8 3.8 7.2-8' fill='none' stroke='%23177a45' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat}
