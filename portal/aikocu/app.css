@@ -144,7 +144,7 @@ h1+.section-head{margin-top:4px}
 [aria-checked=true] .switch{background:var(--brand)}
 [aria-checked=true] .switch::after{transform:translateX(20px)}
 .setting-row[aria-busy=true]{opacity:.6}
-.legal-links{display:flex;justify-content:center;gap:20px;margin:18px 0 4px;font-size:13px}
+.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:18px 0 4px;font-size:13px}
 .legal-links a{color:var(--muted);text-decoration:none;padding:6px 2px}
 
 /* Alt menü: sekmeli sayfalarda kaydırma main içinde */
@@ -335,3 +335,11 @@ body:has(.bottom-nav) main>*{flex:none}
 .league-dialog .league-rows{margin:6px 0 0}
 .league-dialog .reward{margin:6px 0 0}
 .coach-card .btn-row>:only-child{flex:1}
+
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0}
+.pack{border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.pack h3{margin:0 0 4px;font-size:18px}
+.pack .price{font-size:28px;font-weight:800;margin:4px 0}
+.pack .muted{font-size:13px;margin:0 0 12px}
+.buy-link{display:inline-block;padding:11px 22px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;text-decoration:none}
+.legal-document .legal-links{margin-top:28px}

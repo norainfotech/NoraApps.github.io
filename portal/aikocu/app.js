@@ -222,7 +222,7 @@ function emailGate(soft=false){
 /* ---------- Karşılama, giriş ---------- */
 function welcome(){
  document.body.dataset.page='welcome';
- root.innerHTML=`<section class="auth welcome"><span class="welcome-mark"><img src="app-icon.svg" alt="" width="80" height="80"></span><h1>Yapay zekayı<br>koçunla öğren.</h1><div class="btn-row"><button class="secondary" data-action="login">Hesabım var</button><button class="primary" data-action="start">Başla</button></div></section>`;
+ root.innerHTML=`<section class="auth welcome"><span class="welcome-mark"><img src="app-icon.svg" alt="" width="80" height="80"></span><h1>Yapay zekayı<br>koçunla öğren.</h1><div class="btn-row"><button class="secondary" data-action="login">Hesabım var</button><button class="primary" data-action="start">Başla</button></div><nav class="legal-links" aria-label="Yasal ve iletişim"><a href="kredi-paketleri.html">Kredi paketleri</a><a href="iptal-iade.html">İptal ve iade</a><a href="gizlilik-politikasi.html">Gizlilik</a><a href="kullanim-kosullari.html">Koşullar</a></nav></section>`;
 }
 async function startAnonymous(){
  if(!session){const {data,error}=await client.auth.signInAnonymously({options:{data:{origin_app:'aikocu'}}});if(error)throw error;session=data.session;}
@@ -293,7 +293,7 @@ function profileView(){
  <form id="profile-form" class="inline-editor" hidden><label>Kullanıcı adı<input id="name-editor" name="username" value="${esc(u.username)}" required minlength="2" maxlength="40" autocomplete="nickname"></label><div class="btn-row"><button type="button" class="secondary" data-action="cancel-name">Vazgeç</button><button class="primary">Kaydet</button></div></form>
  <div class="mascot-options" id="mascot-options" hidden>${Object.entries(mascots).map(([id,m])=>`<button type="button" data-mascot="${id}" aria-label="${m.name}" aria-pressed="${avatarId()===id}">${mascot(id)}<small>${m.name}</small></button>`).join('')}</div>
  <div class="center-block"><section class="settings">${anon?saveRow('save-email'):''}${installRow()}${pushRow()}${anon?'':'<button class="setting-row" data-action="logout">Çıkış yap</button>'}</section>
- <nav class="legal-links" aria-label="Yasal ve iletişim"><a href="gizlilik-politikasi.html">Gizlilik</a><a href="kullanim-kosullari.html">Koşullar</a><a href="mailto:apps@norainfotech.com">Yardım</a></nav></div>`;
+ <nav class="legal-links" aria-label="Yasal ve iletişim"><a href="kredi-paketleri.html">Kredi paketleri</a><a href="iptal-iade.html">İptal ve iade</a><a href="gizlilik-politikasi.html">Gizlilik</a><a href="kullanim-kosullari.html">Koşullar</a><a href="mailto:apps@norainfotech.com">Yardım</a></nav></div>`;
 }
 
 /* ---------- Çizim ---------- */
