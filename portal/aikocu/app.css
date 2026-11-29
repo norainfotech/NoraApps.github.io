@@ -371,3 +371,8 @@ body:has(.bottom-nav) main>*{flex:none}
 #result-body:empty{display:none}
 .feedback:not(.error) strong{display:inline-flex;align-items:center;gap:8px}
 .feedback:not(.error) strong::before{content:"";width:20px;height:20px;flex:none;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6.5 12.5 3.8 3.8 7.2-8' fill='none' stroke='%23177a45' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.more-rows summary{cursor:pointer;list-style:none;color:var(--brand-ink);font-weight:650;font-size:14px;padding:12px 0 0}
+.more-rows summary::-webkit-details-marker{display:none}
+.more-rows .list-rows{margin-top:12px}
+.more-rows .list-row:first-child{border-top:1px solid var(--line);padding-top:12px}
+.more-rows[open] summary{display:none}

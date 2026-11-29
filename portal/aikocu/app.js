@@ -302,12 +302,13 @@ function homeView(){
 }
 const RI={done:'<svg class="row-ic ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>'};
 function skillsView(){
- const sk=state.skills||[],done=rows().filter(r=>r.completed);
+ const sk=state.skills||[],done=rows().filter(r=>r.completed).reverse(),item=r=>`<div class="list-row">${RI.done}<span class="row-t">${esc(titleOf(r.lesson_id))}</span></div>`;
+ const head=done.slice(0,3),rest=done.slice(3);
  return `<h1>İlerleme</h1>
- <div class="center-block"><div class="section-head"><h2>Becerilerim</h2><span>${sk.length} beceri</span></div>
- <section class="card skills-card">${sk.length?`<div class="skill-list">${sk.map(x=>`<span class="pill skill">${skillName(x.skill)} <b>- ${esc(x.level)}</b></span>`).join('')}</div>`:'<p class="empty">İlk dersini tamamlayınca becerilerin burada görünür.</p>'}</section>
- <div class="section-head"><h2>Tamamladığım dersler</h2><span>${done.length} / ${rows().length}</span></div>
- <section class="card">${done.length?`<div class="list-rows">${done.map(r=>`<div class="list-row">${RI.done}<span class="row-t">${esc(titleOf(r.lesson_id))}</span></div>`).join('')}</div>`:'<p class="empty">Henüz tamamlanan ders yok.</p>'}</section></div>`;
+ <div class="center-block"><div class="section-head"><h2>Tamamladığım dersler</h2><span>${done.length} / ${rows().length}</span></div>
+ <section class="card">${done.length?`<div class="list-rows">${head.map(item).join('')}</div>${rest.length?`<details class="more-rows"><summary>Tümünü göster</summary><div class="list-rows">${rest.map(item).join('')}</div></details>`:''}`:'<p class="empty">Henüz tamamlanan ders yok.</p>'}</section>
+ <div class="section-head"><h2>Becerilerim</h2><span>${sk.length} beceri</span></div>
+ <section class="card skills-card">${sk.length?`<div class="skill-list">${sk.map(x=>`<span class="pill skill">${skillName(x.skill)} <b>- ${esc(x.level)}</b></span>`).join('')}</div>`:'<p class="empty">İlk dersini tamamlayınca becerilerin burada görünür.</p>'}</section></div>`;
 }
 function profileView(){
  const u=state.profile,anon=state.account?.anonymous;
