@@ -276,6 +276,8 @@ body:has(.bottom-nav) main>*{flex:none}
 #mentor-form button{min-height:44px}
 #mentor-status{font-size:13px;color:var(--muted);margin:10px 0 0}
 #mentor-status:empty{display:none}
+#mentor-status.warn{font-size:15px;line-height:1.4;color:#5A3A00;background:#FFF1D6;border:1.5px solid #E7C990;border-radius:12px;padding:12px 14px}
+#mentor-status.warn strong{color:#2B2118}
 
 /* Bildirim kutusu (toast) */
 #notice{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--ink);color:#fff;border-radius:14px;padding:14px 20px;box-shadow:0 6px 24px #0003;z-index:20}
