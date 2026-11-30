@@ -38,7 +38,8 @@ b.addEventListener('click',function(){
   fetch(URL_+'/functions/v1/aikocu-iyzico-start',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':KEY},body:JSON.stringify({pack:pack,name:name,email:email})})
   .then(function(r){return r.json().catch(function(){return{}})})
   .then(function(d){
-    if(d&&d.url&&/^https:\/\/[a-z0-9.-]*iyzipay\.com\//.test(d.url)){location.href=d.url;return}
+    var h='';try{var uu=new URL(d&&d.url);h=uu.protocol==='https:'?uu.hostname:''}catch(e){}
+    if(/(^|\.)(iyzipay|iyzico)\.com$/.test(h)){location.href=d.url;return}
     busy=false;sync();
     var m={too_many:'Kısa sürede çok fazla deneme yaptın. Biraz sonra tekrar dene.',bad_email:'E-posta geçersiz görünüyor.',bad_name:'Ad soyad geçersiz görünüyor.',not_configured:'Ödeme şu an hazır değil. Biraz sonra tekrar dene.'};
     n.textContent=(d&&m[d.error])||'Ödeme sayfası açılamadı. Biraz sonra tekrar dene.';
