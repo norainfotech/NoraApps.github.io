@@ -69,6 +69,11 @@ function failure(e){if(e?.cancelled)return;let message=e?.message||'Olmadı. Tek
 async function detachPush(){try{if(!('serviceWorker' in navigator))return;const r=await navigator.serviceWorker.getRegistration();const s=await r?.pushManager.getSubscription();if(s){await client.rpc('nora_push',{p_action:'remove_device',p_data:{endpoint:s.endpoint}});await s.unsubscribe();}}catch{}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function api(action,data={}){const {data:r,error}=await client.rpc('aikocu_api',{p_action:action,p_data:data});if(error)throw error;return r;}
+let installTried=false;
+async function claimInstall(){
+ if(installTried||!session||!isStandalone())return;installTried=true;
+ try{const {data}=await client.rpc('aikocu_install_claim');if(data?.status==='ok'){await loadState();render();showResultDialog('Tebrikler','+2 kredi kazandın.','Tamam','success');}}catch{installTried=false;}
+}
 async function loadState(){state=await api('state');serverOffset=Date.parse(state.server_now)-Date.now();updateCreditChip();return state;}
 /* ---------- Haftalık lig ve paylaşım bonusu ---------- */
 let league=null,leagueAt=0,leagueBusy=false,shareClaimed=null,leagueShown='';
@@ -294,7 +299,7 @@ function celebrateScreen(points,first=true,task=null){
  root.innerHTML=`<section class="flow celebrate"><div class="celebrate-mark" aria-hidden="true">🎉</div><h1>${first?'İlk dersin tamam!':'Ders tamam!'}</h1><div class="reward"><span class="pill big">+${esc(points)} puan</span>${task?gainPills(task):''}</div><div class="btn-row">${navigator.share?`<button class="secondary" data-action="share">Paylaş${shareClaimed===true?'':' · +1 kredi'}</button>`:''}<button class="primary" data-action="celebrate-next">Devam et</button></div></section>`;
 }
 const saveRow=a=>`<div class="setting-row"><span>İlerlemeni kaydet</span><button class="primary small" data-action="${a}">E-posta ekle</button></div>`;
-const installRow=()=>isStandalone()?'':'<div class="setting-row"><span>Kolay erişim</span><button class="primary small" data-action="install">Ana ekrana ekle</button></div>';
+const installRow=()=>isStandalone()?'':'<div class="setting-row"><span>Kolay erişim</span><button class="primary small" data-action="install">Ana ekrana ekle · +2 kredi</button></div>';
 const pushRow=()=>`<button class="setting-row" role="switch" aria-checked="${pushOn===true}" data-action="push-toggle"><span>Hatırlatmalar${pushSupported()?'':'<small>Bu tarayıcıda kullanılamıyor</small>'}</span><span class="switch" aria-hidden="true"></span></button>`;
 function programScreen(){
  page='program';document.body.dataset.page='program';
@@ -345,6 +350,7 @@ function render(){
  const v={home:homeView,skills:skillsView,profile:profileView}[page]||homeView;
  root.innerHTML=v()+nav();
  if(page==='home'&&!leagueBusy&&Date.now()-leagueAt>60000)loadLeague();
+ if(page==='home')claimInstall();
  const els=[...root.querySelectorAll('.countdown')];
  if(els.length){let fired=false;const tick=()=>{for(const el of els){const s=Math.max(0,Math.ceil((Date.parse(el.dataset.until)-nowMs())/1000));el.textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');if(s===0&&!fired){fired=true;clearInterval(countdownTimer);loadState().then(render).catch(()=>{});}}};tick();countdownTimer=setInterval(tick,1000);}
 }
@@ -407,7 +413,7 @@ root.addEventListener('click',event=>{
   if(a==='install'){await installApp();return;}
   if(a==='push-on'){if(pushOn!==true)await enablePush();refreshPushViews();return;}
   if(a==='push-toggle'){if(pushOn===true)await disablePush();else await enablePush();refreshPushViews();return;}
-  if(a==='logout'){league=null;shareClaimed=null;leagueAt=0;await detachPush();await client.auth.signOut({scope:'local'});session=null;state=null;page='home';welcome();}
+  if(a==='logout'){installTried=false;league=null;shareClaimed=null;leagueAt=0;await detachPush();await client.auth.signOut({scope:'local'});session=null;state=null;page='home';welcome();}
  },b.parentElement);
 });
 root.addEventListener('submit',event=>{
@@ -419,7 +425,7 @@ window.addEventListener('appinstalled',()=>{deferredInstall=null;if(page==='prog
 
 async function init(){
  if(!client)throw Error('Uygulama bağlantısı yüklenemedi. Sayfayı yenile.');
- client.auth.onAuthStateChange((event,s)=>{session=s;if(event==='SIGNED_OUT'){lessonView.reset();state=null;league=null;shareClaimed=null;leagueAt=0;if(!working){page='home';welcome();}}});
+ client.auth.onAuthStateChange((event,s)=>{session=s;if(event==='SIGNED_OUT'){installTried=false;lessonView.reset();state=null;league=null;shareClaimed=null;leagueAt=0;if(!working){page='home';welcome();}}});
  const {data,error}=await client.auth.getSession();if(error)throw error;session=data.session;
  if(!session){welcome();return;}
  try{await loadState();}catch(e){const {error:ue}=await client.auth.getUser();if(!ue)throw e;await client.auth.signOut({scope:'local'});session=null;state=null;welcome();return;}
