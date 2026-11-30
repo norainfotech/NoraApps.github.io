@@ -397,3 +397,4 @@ body:has(.bottom-nav) main>*{flex:none}
 .order-fields{display:grid;gap:10px;margin:8px 0}
 .order-fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 .order-fields input{font:inherit;font-weight:400;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:inherit}
+.pay-logos{display:block;width:100%;max-width:300px;height:auto;margin:10px auto 6px}
