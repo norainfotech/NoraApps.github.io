@@ -1,0 +1,11 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ödeme sonucu · AI Koçu</title><link rel="stylesheet" href="app.css?v=34"></head><body><header><a class="brand" href="./"><img src="logo.png" alt=""><span>AI <b>Koçu</b></span></a></header><main><article class="card legal-document"><h1 id="t">Ödeme sonucu</h1><p id="m" role="status"></p><p><a class="buy-link" href="./" id="go">AI Koçu'na dön</a></p>
+<script>
+(function(){
+var d=(location.search.match(/durum=(basarili|test|hata)/)||[])[1]||'hata';
+var T={basarili:['Ödeme alındı','Teşekkürler. Satın aldığın krediler hesabına yüklendi.'],test:['Test ödemesi alındı','Bu bir test ortamı ödemesiydi. Gerçek kart çekimi yapılmadı ve hesabına kredi yüklenmedi.'],hata:['Ödeme tamamlanamadı','Ödeme onaylanmadı veya yarıda kaldı. Kartından para çekilmediyse yapman gereken bir şey yok. Sorun yaşarsan apps@norainfotech.com adresine yaz; sipariş numaranı eklemeyi unutma.']}[d];
+document.getElementById('t').textContent=T[0];document.getElementById('m').textContent=T[1];
+var s=(location.search.match(/siparis=([0-9a-f-]{36})/)||[])[1];
+if(s&&d==='hata'){var p=document.createElement('p');p.className='muted';p.textContent='Sipariş no: '+s;document.getElementById('m').after(p);}
+})();
+</script>
+<nav class="legal-links wrap" aria-label="Yasal sayfalar"><a href="kredi-paketleri.html">Kredi paketleri</a><a href="iptal-iade.html">İptal ve iade</a><a href="gizlilik-politikasi.html">Gizlilik</a></nav></article></main></body></html>

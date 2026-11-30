@@ -1,25 +1,49 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sipariş özeti · AI Koçu</title><link rel="stylesheet" href="app.css?v=33"></head><body><header><a class="brand" href="./"><img src="logo.png" alt=""><span>AI <b>Koçu</b></span></a></header><main><a class="back-btn" href="kredi-paketleri.html" aria-label="Geri"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><article class="card legal-document"><h1>Sipariş özeti</h1><p class="muted">AI Koçu · Kredi paketi</p>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sipariş özeti · AI Koçu</title><link rel="stylesheet" href="app.css?v=34"></head><body><header><a class="brand" href="./"><img src="logo.png" alt=""><span>AI <b>Koçu</b></span></a></header><main><a class="back-btn" href="kredi-paketleri.html" aria-label="Geri"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><article class="card legal-document"><h1>Sipariş özeti</h1><p class="muted">AI Koçu · Kredi paketi</p>
+<p class="test-banner" id="test-banner" hidden><b>Test ortamı.</b> Gerçek kart çekimi yapılmaz. Ödeme sayfasında iyzico test kartı kullanılır.</p>
 <h2>Paket</h2>
 <div class="order-opts" role="radiogroup" aria-label="Paket seç"><label class="order-opt"><input type="radio" name="pack" value="25"><span><b>25 kredi</b><small>25 TL · KDV dahil</small></span></label><label class="order-opt"><input type="radio" name="pack" value="50"><span><b>50 kredi</b><small>45 TL · KDV dahil · %10 avantajlı</small></span></label></div>
 <h2>Özet</h2>
 <table class="order-sum"><tr><td>Ürün</td><td id="o-name">25 kredi</td></tr><tr><td>Teslimat</td><td>Anında hesabına yüklenir</td></tr><tr><td>Teslimat ücreti</td><td>Yok</td></tr><tr class="total"><td>Toplam (KDV dahil)</td><td id="o-total">25 TL</td></tr></table>
+<h2>Alıcı bilgileri</h2>
+<div class="order-fields"><label>Ad Soyad<input type="text" id="f-name" autocomplete="name" maxlength="80" placeholder="Adın ve soyadın"></label><label>E-posta<input type="email" id="f-email" autocomplete="email" maxlength="120" placeholder="ornek@eposta.com"></label></div>
 <h2>Onaylar</h2>
 <label class="order-check"><input type="checkbox" id="c1"><span><a href="mesafeli-satis-sozlesmesi.html" target="_blank" rel="noopener">Mesafeli satış sözleşmesini</a> ve <a href="on-bilgilendirme.html" target="_blank" rel="noopener">ön bilgilendirme formunu</a> okudum, kabul ediyorum.</span></label>
 <label class="order-check"><input type="checkbox" id="c2"><span>Kredilerin ödemeyle birlikte anında yükleneceğini, bu nedenle cayma hakkımın olmadığını ve kredilerin iade edilmediğini (hatalı veya mükerrer tahsilat hariç) <a href="iptal-iade.html" target="_blank" rel="noopener">biliyorum, kabul ediyorum</a>.</span></label>
+<p class="muted" id="login-note" hidden>Satın almak için önce <a href="./">AI Koçu'nda giriş yapman</a> gerekiyor.</p>
 <button class="buy-link order-pay" id="pay" type="button" disabled>Ödemeye geç</button>
 <p class="muted" id="note" role="status" aria-live="polite">Ödeme iyzico güvenli ödeme sayfasında, kredi veya banka kartıyla ve 3D Secure ile alınır. Kart bilgilerin AI Koçu'nda saklanmaz.</p>
+<script src="supabase.min.js"></script>
 <script>
 (function(){
+var TEST_MODE=true;
 var P={'25':['25 kredi','25 TL'],'50':['50 kredi','45 TL']};
 var q=(location.search.match(/paket=(25|50)/)||[])[1]||'25';
 var r=document.querySelectorAll('input[name=pack]');
 function show(v){document.getElementById('o-name').textContent=P[v][0];document.getElementById('o-total').textContent=P[v][1];}
 for(var i=0;i<r.length;i++){if(r[i].value===q)r[i].checked=true;r[i].addEventListener('change',function(){show(this.value)});}
 show(q);
-var c1=document.getElementById('c1'),c2=document.getElementById('c2'),b=document.getElementById('pay'),n=document.getElementById('note');
-function sync(){b.disabled=!(c1.checked&&c2.checked)}
+var c1=document.getElementById('c1'),c2=document.getElementById('c2'),b=document.getElementById('pay'),n=document.getElementById('note'),fn=document.getElementById('f-name'),fe=document.getElementById('f-email'),ln=document.getElementById('login-note');
+var URL_='https://gjztdlihsfmozxcgdwke.supabase.co',KEY='sb_publishable_tDQAKMpHaorQAplXqg5Nqg_zwOImZeT';
+var cl=window.supabase&&window.supabase.createClient(URL_,KEY,{auth:{storageKey:'nora-aikocu-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+var session=null,busy=false;
+if(TEST_MODE)document.getElementById('test-banner').hidden=false;
+function sync(){b.disabled=busy||!session||!(c1.checked&&c2.checked)}
 c1.addEventListener('change',sync);c2.addEventListener('change',sync);
-b.addEventListener('click',function(){n.textContent='Ödeme altyapısı henüz açılmadı. Açıldığında bu adımdan iyzico ödeme sayfasına geçeceksin.'});
+if(cl){cl.auth.getSession().then(function(r){session=r&&r.data&&r.data.session;if(session){var u=session.user||{},m=u.user_metadata||{};if(!fe.value)fe.value=u.email||'';if(!fn.value)fn.value=m.full_name||m.name||'';}else ln.hidden=false;sync();});}else{ln.hidden=false;}
+b.addEventListener('click',function(){
+  var name=fn.value.trim(),email=fe.value.trim(),pack=+document.querySelector('input[name=pack]:checked').value;
+  if(name.length<2){n.textContent='Lütfen ad ve soyadını yaz.';fn.focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){n.textContent='Lütfen geçerli bir e-posta yaz.';fe.focus();return}
+  busy=true;sync();n.textContent='Ödeme sayfası hazırlanıyor…';
+  fetch(URL_+'/functions/v1/aikocu-iyzico-start',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':KEY},body:JSON.stringify({pack:pack,name:name,email:email})})
+  .then(function(r){return r.json().catch(function(){return{}})})
+  .then(function(d){
+    if(d&&d.url&&/^https:\/\/[a-z0-9.-]*iyzipay\.com\//.test(d.url)){location.href=d.url;return}
+    busy=false;sync();
+    var m={too_many:'Kısa sürede çok fazla deneme yaptın. Biraz sonra tekrar dene.',bad_email:'E-posta geçersiz görünüyor.',bad_name:'Ad soyad geçersiz görünüyor.',not_configured:'Ödeme şu an hazır değil. Biraz sonra tekrar dene.'};
+    n.textContent=(d&&m[d.error])||'Ödeme sayfası açılamadı. Biraz sonra tekrar dene.';
+  }).catch(function(){busy=false;sync();n.textContent='Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'});
+});
 })();
 </script>
 <nav class="legal-links wrap" aria-label="Yasal sayfalar"><a href="kredi-paketleri.html">Kredi paketleri</a><a href="mesafeli-satis-sozlesmesi.html">Satış sözleşmesi</a><a href="on-bilgilendirme.html">Ön bilgilendirme</a><a href="iptal-iade.html">İptal ve iade</a><a href="gizlilik-politikasi.html">Gizlilik</a><a href="kullanim-kosullari.html">Koşullar</a></nav></article></main></body></html>

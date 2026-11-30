@@ -392,3 +392,8 @@ body:has(.bottom-nav) main>*{flex:none}
 .app-result-dialog.center{text-align:center}
 .app-result-dialog.center h2{font-size:24px;line-height:1.2;margin-bottom:0}
 .app-result-dialog.center .count-label{margin-top:10px}
+
+.test-banner{margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:#fff3cd;border:1px solid #f0c24b;font-size:14px;line-height:1.5}
+.order-fields{display:grid;gap:10px;margin:8px 0}
+.order-fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.order-fields input{font:inherit;font-weight:400;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:inherit}
