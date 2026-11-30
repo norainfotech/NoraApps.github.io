@@ -398,3 +398,4 @@ body:has(.bottom-nav) main>*{flex:none}
 .order-fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 .order-fields input{font:inherit;font-weight:400;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:inherit}
 .pay-logos{display:block;width:100%;max-width:300px;height:auto;margin:10px auto 6px}
+.pay-with{display:block;width:100%;max-width:220px;height:auto;margin:14px auto 10px}
