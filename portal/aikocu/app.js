@@ -50,9 +50,9 @@ function limitDialog(lessonId,mode='lesson'){
  const a=state?.access||{};const target=(lessonId&&row(lessonId))||nextLesson();
  const limit=!!(a.daily_reached&&!a.bypass&&target&&target.open&&!target.unlocked&&!target.completed);const nx=limit?null:nextLesson();
  document.querySelector('#app-dialog')?.remove();
- const d=document.createElement('dialog');d.id='app-dialog';d.className='app-result-dialog';d.dataset.tone='info';
+ const d=document.createElement('dialog');d.id='app-dialog';d.className='app-result-dialog'+(limit?' center':'');d.dataset.tone='info';
  d.autofocus=true;
- d.innerHTML=limit?'<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count" data-until="'+esc(a.daily_unlock_at||'')+'">--:--:--</p><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button><button class="primary" type="button" data-x="unlock">Şimdi aç · 2 kredi</button></div>':'<h2>Önce sıradaki dersi tamamla</h2><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button>'+(nx?'<button class="primary" type="button" data-x="go">Derse git</button>':'')+'</div>';
+ d.innerHTML=limit?'<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count" data-until="'+esc(a.daily_unlock_at||'')+'">--:--:--</p><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button><button class="primary spend" type="button" data-x="unlock">Şimdi aç <span class="cr">2 Kredi</span></button></div>':'<h2>Önce sıradaki dersi tamamla</h2><div class="dialog-actions"><button class="secondary" type="button" data-x="close">Kapat</button>'+(nx?'<button class="primary" type="button" data-x="go">Derse git</button>':'')+'</div>';
  document.body.append(d);d.showModal();
  let timer=null;const close=()=>{clearInterval(timer);d.close();d.remove();};
  const cd=d.querySelector('.big-count');
@@ -291,7 +291,7 @@ function inviteScreen(){
 let celebrateFirst=false;
 function celebrateScreen(points,first=true,task=null){
  page='celebrate';celebrateFirst=first;document.body.dataset.page='celebrate';
- root.innerHTML=`<section class="flow celebrate"><div class="celebrate-mark" aria-hidden="true">🎉</div><h1>${first?'İlk dersin tamam!':'Ders tamam!'}</h1><div class="reward"><span class="pill big">+${esc(points)} puan</span>${task?gainPills(task):''}</div><div class="btn-row">${navigator.share?`<button class="secondary" data-action="share">Paylaş${shareClaimed===true?'':' · +5 puan'}</button>`:''}<button class="primary" data-action="celebrate-next">Devam et</button></div></section>`;
+ root.innerHTML=`<section class="flow celebrate"><div class="celebrate-mark" aria-hidden="true">🎉</div><h1>${first?'İlk dersin tamam!':'Ders tamam!'}</h1><div class="reward"><span class="pill big">+${esc(points)} puan</span>${task?gainPills(task):''}</div><div class="btn-row">${navigator.share?`<button class="secondary" data-action="share">Paylaş${shareClaimed===true?'':' · +1 kredi'}</button>`:''}<button class="primary" data-action="celebrate-next">Devam et</button></div></section>`;
 }
 const saveRow=a=>`<div class="setting-row"><span>İlerlemeni kaydet</span><button class="primary small" data-action="${a}">E-posta ekle</button></div>`;
 const installRow=()=>isStandalone()?'':'<div class="setting-row"><span>Kolay erişim</span><button class="primary small" data-action="install">Ana ekrana ekle</button></div>';
@@ -306,8 +306,8 @@ function homeView(){
  const u=state.profile,a=state.access,n=nextLesson(),lk=n&&isLocked(n)?n:null,limited=a.daily_reached&&!a.bypass&&!!n&&!n.unlocked;
  const remind=pushOn===false?`<button class="secondary" data-action="push-on">Açılınca haber ver</button>`:'';
  let card,cls='coach-card';
- if(lk){cls+=' center';card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(lk.lesson_id))}</h2><p class="count-label">Tekrar denemek için kalan süre</p><p class="big-count">${clock(lk.locked_until)}</p><div class="btn-row">${remind}<button class="primary" data-action="retry-next">Şimdi dene · 1 kredi</button></div>`;}
- else if(limited&&n){cls+=' center';card=`<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count">${a.daily_unlock_at?clock(a.daily_unlock_at):'24:00:00'}</p><div class="btn-row">${remind}<button class="primary" data-action="unlock-next">Şimdi aç · 2 kredi</button></div>`;}
+ if(lk){cls+=' center';card=`<h2>${esc(titleOf(lk.lesson_id))}</h2><p class="count-label">Tekrar denemek için kalan süre</p><p class="big-count">${clock(lk.locked_until)}</p><div class="btn-row">${remind}<button class="primary spend" data-action="retry-next">Şimdi dene <span class="cr">1 Kredi</span></button></div>`;}
+ else if(limited&&n){cls+=' center';card=`<h2>Bugünkü dersini tamamladın</h2><p class="count-label">Yeni dersin açılmasına</p><p class="big-count">${a.daily_unlock_at?clock(a.daily_unlock_at):'24:00:00'}</p><div class="btn-row">${remind}<button class="primary spend" data-action="unlock-next">Şimdi aç <span class="cr">2 Kredi</span></button></div>`;}
  else if(n)card=`<span class="eyebrow">Sıradaki ders</span><h2>${esc(titleOf(n.lesson_id))}</h2><p class="sub">${esc(lessonOf(n.lesson_id).objective||'')}</p><div class="btn-row">${testBtn(n.lesson_id)}<button class="primary" data-lesson="${n.lesson_id}" data-mode="lesson">Başla</button></div>`;
  else{cls+=' center';card=`<h2>Yeni dersler yolda.</h2><div class="btn-row">${pushOn===true?'<button class="secondary" data-action="go-skills">İlerlemene bak</button>':'<button class="primary" data-action="push-on">Gelince haber ver</button>'}</div>`;}
  return `<section class="today-head"><span class="mini-avatar" aria-hidden="true">${mascot(avatarId())}</span><h1><small>Merhaba,</small>${esc(u.username)}</h1>${leagueChip()}<span class="pill">${esc(state.points)} puan</span></section>
@@ -392,7 +392,7 @@ root.addEventListener('click',event=>{
     const {data}=await client.rpc('aikocu_share_claim');
     if(data?.status==='ok'||data?.status==='already')shareClaimed=true;
     if(b.isConnected)b.textContent='Paylaş';
-    if(data?.status==='ok'){await loadState();showResultDialog('Tebrikler','+'+data.points+' puan kazandın.','Tamam','success');}
+    if(data?.status==='ok'){await loadState();showResultDialog('Tebrikler','+1 kredi kazandın.','Tamam','success');}
    }
    return;}
   if(a==='league-list'){await leagueList();return;}
